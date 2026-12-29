@@ -7,6 +7,7 @@ import { PortfolioView } from './components/PortfolioView';
 import { TopBar } from './components/TopBar';
 import { TriptychIntro } from './components/TriptychIntro';
 import { CONTENT, type ProjectItem } from './content/portfolio';
+import { initSmoothScroll, scrollToSectionId, scrollToTop } from './lib/smoothScroll';
 
 export default function App() {
   const [pastIntro, setPastIntro] = useState(false);
@@ -15,15 +16,15 @@ export default function App() {
   const [oracleOriginRect, setOracleOriginRect] = useState<DOMRect | null>(null);
   const introHeightRef = useRef(0);
 
+  // Lenis smooth scrolling (respects prefers-reduced-motion internally)
+  useEffect(() => initSmoothScroll(), []);
+
   const navigateToSection = useCallback((sectionId: string) => {
-    const target = document.getElementById(sectionId);
-    if (target) {
-      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
+    scrollToSectionId(sectionId);
   }, []);
 
   const returnToTop = useCallback(() => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    scrollToTop();
   }, []);
 
   const handleIntroMeasure = useCallback((h: number) => {
@@ -32,10 +33,18 @@ export default function App() {
 
   useEffect(() => {
     const onScroll = () => {
-      // Keep TopBar hidden strictly during the silent 3D Garden Book intro; reveal at Hero onward
-      const introH = introHeightRef.current || window.innerHeight * 3;
-      const threshold = Math.max(window.innerHeight * 0.8, introH - window.innerHeight * 0.35);
-      setPastIntro(window.scrollY > threshold);
+      // Keep TopBar hidden through the silent Garden intro and white hero reveal;
+      // reveal it once the hero has mostly flipped from ivory to charcoal.
+      const heroEl = document.getElementById('hero');
+      if (heroEl) {
+        const rect = heroEl.getBoundingClientRect();
+        const scrollable = Math.max(1, heroEl.offsetHeight - window.innerHeight);
+        const progress = Math.min(1, Math.max(0, -rect.top / scrollable));
+        setPastIntro(progress >= 0.86);
+      } else {
+        const introH = introHeightRef.current || window.innerHeight * 2.2;
+        setPastIntro(window.scrollY >= introH * 0.85);
+      }
     };
     window.addEventListener('scroll', onScroll, { passive: true });
     onScroll();

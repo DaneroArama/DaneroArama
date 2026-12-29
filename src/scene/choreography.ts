@@ -143,13 +143,14 @@ export function computeJourneyState(rawProgress: number, isMobile = false): Jour
 
   // Volumetric shaft opacity rises sharply as cover clears 35 deg
   const rayIn = smoothstep(0.46, 0.67, progress);
-  const rayOut = 1 - smoothstep(0.84, 0.96, progress);
+  const rayOut = 1 - smoothstep(0.86, 0.98, progress);
   const rayOpacity = rayIn * Math.max(0.25, rayOut);
 
-  // Bright blinding golden-white wash bridges the 3D book straight into the sunlit ivory page
-  const washIn = smoothstep(0.66, 0.83, progress);
-  const washOut = 1 - smoothstep(0.87, 0.97, progress);
-  const whiteoutOpacity = Math.min(1, washIn * 1.12) * washOut;
+  // Bright bone-ivory wash bridges the 3D book straight into the hero.
+  // It reaches full light before the pinned Garden stage finishes and HOLDS,
+  // giving the hero a clean ivory field to fade in over (no dead frames).
+  const washIn = smoothstep(0.54, 0.72, progress);
+  const whiteoutOpacity = Math.min(1, washIn * 1.25);
 
   // Portfolio surface fades cleanly into full brightness once light peak hits
   const portfolioOpacity = smoothstep(0.82, 0.93, progress);

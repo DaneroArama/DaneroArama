@@ -113,30 +113,6 @@
   scrollbar-width: none;
 }
 
-@keyframes daArchRise {
-  0% {
-    opacity: 0;
-    transform: translate3d(0, 56px, 0) scaleY(0.92);
-  }
-  100% {
-    opacity: 1;
-    transform: translate3d(0, 0, 0) scaleY(1);
-  }
-}
-
-@keyframes daTitleReveal {
-  0% {
-    opacity: 0;
-    clip-path: inset(0 0 100% 0);
-    transform: translate3d(0, 26px, 0);
-  }
-  100% {
-    opacity: 1;
-    clip-path: inset(0 0 0% 0);
-    transform: translate3d(0, 0, 0);
-  }
-}
-
 @keyframes daSigilFade {
   0% {
     opacity: 0;
@@ -148,20 +124,307 @@
   }
 }
 
-.da-anim-arch-1 {
-  animation: daArchRise 1s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both;
+/* ---- Triptych hero: ivory stage -> charcoal hero ----
+   --hero-ink / --hero-soft / --hero-line / --hero-line-strong are driven by
+   scroll progress from the component (black on ivory -> bone on charcoal). */
+.da-hero-stage {
+  --hero-ink: rgb(18, 18, 17);
+  --hero-soft: rgba(18, 18, 17, 0.62);
+  --hero-line: rgba(18, 18, 17, 0.22);
+  --hero-line-strong: rgba(18, 18, 17, 0.44);
+  --hero-title-shadow: rgba(0, 0, 0, 0.03);
 }
-.da-anim-arch-2 {
-  animation: daArchRise 1.15s cubic-bezier(0.22, 1, 0.36, 1) 0.22s both;
+
+.da-hero-title {
+  filter: drop-shadow(0 8px 30px var(--hero-title-shadow));
 }
-.da-anim-arch-3 {
-  animation: daArchRise 1s cubic-bezier(0.22, 1, 0.36, 1) 0.34s both;
+
+.da-hero-light {
+  background: radial-gradient(circle at center, #fffef9 0%, #f5efe2 48%, #ece5d5 100%);
+  will-change: opacity;
 }
-.da-anim-title {
-  animation: daTitleReveal 1s cubic-bezier(0.22, 1, 0.36, 1) 0.45s both;
+
+.da-hero-ink {
+  color: var(--hero-ink);
 }
-.da-anim-sigil {
-  animation: daSigilFade 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.72s both;
+.da-hero-soft {
+  color: var(--hero-soft);
+}
+.da-hero-line {
+  border-color: var(--hero-line);
+}
+.da-hero-rule-h {
+  background: linear-gradient(90deg, transparent, var(--hero-line-strong), transparent);
+}
+.da-hero-rule-v {
+  background: linear-gradient(180deg, transparent, var(--hero-line-strong), transparent);
+}
+
+/* Everything typographic starts hidden and only plays once .da-hero-inview
+   is added when the hero actually enters the viewport. */
+.da-anim-sigil,
+.da-hero-letter,
+.da-hero-word,
+.da-hero-caption,
+.da-hero-caption-line,
+.da-hero-meta-item,
+.da-hero-rail,
+.da-hero-subrule {
+  opacity: 0;
+}
+
+.da-hero-inview .da-anim-sigil {
+  animation: daSigilFade 0.9s cubic-bezier(0.22, 1, 0.36, 1) 480ms both;
+}
+
+@keyframes daHeroLetter {
+  0% {
+    opacity: 0;
+    filter: blur(7px);
+    transform: translate3d(0, 0.52em, 0) rotate(3deg);
+  }
+  60% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    filter: blur(0);
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+}
+
+.da-hero-letter {
+  display: inline-block;
+  will-change: transform, opacity, filter;
+}
+.da-hero-inview .da-hero-letter {
+  animation: daHeroLetter 1.05s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes daHeroMicroRise {
+  0% {
+    opacity: 0;
+    filter: blur(3px);
+    transform: translate3d(0, 10px, 0);
+  }
+  100% {
+    opacity: 1;
+    filter: blur(0);
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.da-hero-inview .da-hero-meta-item,
+.da-hero-inview .da-hero-caption,
+.da-hero-inview .da-hero-word {
+  animation: daHeroMicroRise 0.85s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes daHeroRuleGrow {
+  0% {
+    opacity: 0;
+    transform: scaleX(0);
+  }
+  100% {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+}
+
+.da-hero-caption-line,
+.da-hero-subrule {
+  transform-origin: center;
+}
+.da-hero-caption-line {
+  transform-origin: left center;
+}
+.da-hero-inview .da-hero-caption-line,
+.da-hero-inview .da-hero-subrule {
+  animation: daHeroRuleGrow 0.95s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes daHeroRailIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, calc(-50% + 18px), 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, -50%, 0);
+  }
+}
+
+.da-hero-rail {
+  transform: translate3d(0, -50%, 0);
+}
+.da-hero-inview .da-hero-rail {
+  animation: daHeroRailIn 1.15s cubic-bezier(0.22, 1, 0.36, 1) 660ms both;
+}
+
+@keyframes daHeroRailLine {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scaleY(0.72);
+  }
+  50% {
+    opacity: 1;
+    transform: scaleY(1.08);
+  }
+}
+
+.da-hero-rail-line {
+  animation: daHeroRailLine 4.8s ease-in-out infinite;
+}
+
+@keyframes daHeroFloat {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -7px, 0);
+  }
+}
+
+.da-hero-float {
+  animation: daHeroFloat 7s ease-in-out infinite;
+}
+.da-hero-float-slow {
+  animation-duration: 9.5s;
+  animation-delay: -2.2s;
+}
+
+@keyframes daHeroSpin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+.da-hero-spin {
+  transform-origin: center;
+  animation: daHeroSpin 38s linear infinite;
+}
+
+@keyframes daHeroPulse {
+  0%,
+  100% {
+    opacity: 0.72;
+    transform: scale(0.96);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+}
+
+.da-hero-pulse {
+  transform-origin: center;
+  animation: daHeroPulse 5.5s ease-in-out infinite;
+}
+
+@keyframes daHeroTwinkle {
+  0%,
+  100% {
+    opacity: 0.2;
+    transform: scale(0.7) rotate(0deg);
+  }
+  50% {
+    opacity: 0.95;
+    transform: scale(1.15) rotate(45deg);
+  }
+}
+
+.da-hero-twinkle {
+  animation: daHeroTwinkle 4.2s ease-in-out infinite;
+}
+.da-hero-twinkle-late {
+  animation-delay: -1.9s;
+  animation-duration: 5.4s;
+}
+
+@keyframes daHeroDot {
+  0%,
+  100% {
+    opacity: 0.45;
+    box-shadow: 0 0 0 0 rgba(236, 229, 213, 0.36);
+  }
+  50% {
+    opacity: 1;
+    box-shadow: 0 0 0 5px rgba(236, 229, 213, 0);
+  }
+}
+
+.da-hero-dot {
+  animation: daHeroDot 2.6s ease-in-out infinite;
+}
+
+@keyframes daHeroScan {
+  0% {
+    transform: translate3d(-160%, 0, 0);
+  }
+  55%,
+  100% {
+    transform: translate3d(420%, 0, 0);
+  }
+}
+
+.da-hero-barcode-scan {
+  left: 0;
+  background: linear-gradient(90deg, transparent, var(--hero-line-strong), transparent);
+  animation: daHeroScan 5.8s cubic-bezier(0.3, 0, 0.2, 1) infinite;
+}
+
+@keyframes daHeroHalo {
+  0%,
+  100% {
+    opacity: 0.5;
+    transform: translate(-50%, -50%) scale(0.92);
+  }
+  50% {
+    opacity: 0.9;
+    transform: translate(-50%, -50%) scale(1.06);
+  }
+}
+
+.da-hero-halo {
+  background: radial-gradient(
+    circle,
+    rgba(236, 229, 213, 0.1) 0%,
+    rgba(236, 229, 213, 0.035) 42%,
+    transparent 68%
+  );
+  filter: blur(10px);
+  transform: translate(-50%, -50%);
+  animation: daHeroHalo 9s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.da-hero-img {
+  transform: scale(1.1);
+  will-change: transform;
+}
+.da-hero-img-left {
+  transform: scale(-1.12, 1.12);
+}
+
+.da-hero-arch {
+  border: 1px solid var(--hero-line-strong);
+  will-change: transform, opacity;
+  transition: border-color 0.55s ease, box-shadow 0.55s ease;
+}
+.da-hero-arch:hover {
+  border-color: var(--hero-ink);
+  box-shadow: 0 18px 60px rgba(0, 0, 0, 0.4), 0 0 0 1px var(--hero-line);
+}
+.da-hero-arch img {
+  transition: filter 0.75s ease;
+}
+.da-hero-arch:hover img {
+  filter: grayscale(0.75) contrast(1.16) brightness(0.94) sepia(0.1);
 }
 
 @keyframes daCelestialSpin {
@@ -535,8 +798,30 @@
   .da-anim-arch-1,
   .da-anim-arch-2,
   .da-anim-arch-3,
-  .da-anim-title,
   .da-anim-sigil,
+  .da-hero-letter,
+  .da-hero-word,
+  .da-hero-caption,
+  .da-hero-caption-line,
+  .da-hero-meta-item,
+  .da-hero-rail,
+  .da-hero-subrule {
+    opacity: 1 !important;
+    transform: none !important;
+    animation: none !important;
+    filter: none !important;
+  }
+
+  .da-hero-float,
+  .da-hero-spin,
+  .da-hero-pulse,
+  .da-hero-twinkle,
+  .da-hero-dot,
+  .da-hero-barcode-scan,
+  .da-hero-halo,
+  .da-hero-rail-line,
+  .da-hero-arch,
+  .da-hero-arch img,
   .da-celestial-spin,
   .da-celestial-spin-rev,
   .da-tarot-fade-up,
@@ -559,5 +844,12 @@
   .da-flood-fallback-sheet {
     transition: none !important;
     animation: none !important;
+  }
+
+  .da-hero-halo {
+    transform: translate(-50%, -50%) !important;
+  }
+  .da-hero-rail {
+    transform: translate3d(0, -50%, 0) !important;
   }
 }

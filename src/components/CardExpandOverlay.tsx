@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useState } from 'react';
 import { ArrowLeft, ArrowRight, ArrowUpRight, X } from 'lucide-react';
 import type { ProjectItem } from '../content/portfolio';
+import { lockSmoothScroll, unlockSmoothScroll } from '../lib/smoothScroll';
 import { CelestialStar, EditorialBarcode, OrbitalGlobe, SquareKnotCorner } from './EditorialSigils';
 
 interface CardExpandOverlayProps {
@@ -29,6 +30,14 @@ export function CardExpandOverlay({
   const reduced =
     typeof window !== 'undefined' &&
     window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const isOpen = project !== null;
+
+  // Pause Lenis while the expanded card is open so the overlay scrolls natively
+  useEffect(() => {
+    if (!isOpen) return;
+    lockSmoothScroll();
+    return () => unlockSmoothScroll();
+  }, [isOpen]);
 
   const triggerClose = useCallback(() => {
     setShowContent(false);
@@ -119,6 +128,7 @@ export function CardExpandOverlay({
 
       {/* Morphing full-viewport card shell */}
       <div
+        data-lenis-prevent
         className="da-grain fixed z-10 flex flex-col overflow-y-auto border border-[#ece5d5]/40 bg-[#161616] text-[#ece5d5] shadow-2xl"
         style={{
           ...boxStyle,

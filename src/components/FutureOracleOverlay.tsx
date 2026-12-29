@@ -21,6 +21,7 @@ import {
   EditorialBarcode,
   SquareKnotCorner,
 } from './EditorialSigils';
+import { lockSmoothScroll, unlockSmoothScroll } from '../lib/smoothScroll';
 import { FutureArcanaCard } from './FutureArcanaCard';
 import { WhiteFloodCanvas } from './WhiteFloodCanvas';
 
@@ -303,6 +304,13 @@ export function FutureOracleOverlay({
     };
   }, [open, beginShuffle, clearTimers, onClose, reduced, schedule]);
 
+  // Pause Lenis while the oracle is open; the overlay handles its own scrolling.
+  useEffect(() => {
+    if (!open) return;
+    lockSmoothScroll();
+    return () => unlockSmoothScroll();
+  }, [open]);
+
   // FLIP handoff: start the overlay's Future card at the deck card's exact screen
   // rectangle, then let it grow into the centre of the awakening stage.
   useLayoutEffect(() => {
@@ -417,6 +425,7 @@ export function FutureOracleOverlay({
       role="dialog"
       aria-modal="true"
       aria-label="The Future 22 Major Arcana fortune reading"
+      data-lenis-prevent
       data-oracle-phase={phase}
       data-arrival-stage={arrivalStage}
       className={`da-no-scrollbar fixed inset-0 z-50 flex flex-col justify-between overflow-x-hidden ${

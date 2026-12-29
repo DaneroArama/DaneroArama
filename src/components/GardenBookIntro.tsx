@@ -20,7 +20,6 @@ export function GardenBookIntro({ onSectionMeasure }: GardenBookIntroProps) {
   const progressRef = useRef(0);
   const reducedRef = useRef(false);
   const whiteoutRef = useRef<HTMLDivElement>(null);
-  const fadeOutRef = useRef<HTMLDivElement>(null);
   const scrollCueRef = useRef<HTMLDivElement>(null);
   const [webglFailed, setWebglFailed] = useState(false);
 
@@ -69,10 +68,6 @@ export function GardenBookIntro({ onSectionMeasure }: GardenBookIntroProps) {
           if (whiteoutRef.current) {
             whiteoutRef.current.style.opacity = `${Math.min(1, state.whiteoutOpacity * 1.05)}`;
           }
-          if (fadeOutRef.current) {
-            const bridge = Math.max(0, (state.progress - 0.88) / 0.12);
-            fadeOutRef.current.style.opacity = `${Math.min(1, bridge)}`;
-          }
         },
         onWebGLFailed: () => {
           setWebglFailed(true);
@@ -102,7 +97,7 @@ export function GardenBookIntro({ onSectionMeasure }: GardenBookIntroProps) {
       id="top"
       ref={sectionRef}
       aria-label="Danero Arama 3D monochrome garden book intro"
-      className="relative w-full h-[300vh] bg-[#161616] select-none"
+      className="relative w-full h-[220svh] bg-[#161616] select-none"
     >
       <div className="sticky top-0 h-[100svh] w-full overflow-hidden bg-[#161616]">
         {/* Isolated WebGL canvas mount (strictly no sibling UI clutter) */}
@@ -145,22 +140,18 @@ export function GardenBookIntro({ onSectionMeasure }: GardenBookIntroProps) {
           </div>
         </div>
 
-        {/* Radiant bone-ivory flood bursting straight out of the opening book */}
+        {/* Radiant bone-ivory flood bursting straight out of the opening book.
+            It holds at peak light through the final frame so the triptych hero
+            rises directly out of the radiance (no dead charcoal frames). */}
         <div
           ref={whiteoutRef}
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 opacity-0"
+          className="pointer-events-none absolute inset-0 opacity-0 will-change-[opacity]"
           style={{
             background:
               'radial-gradient(circle at center, #fffef9 0%, #f5efe2 48%, #ece5d5 100%)',
+            transition: 'opacity 90ms linear',
           }}
-        />
-
-        {/* Seamless dark editorial bridge dropping from peak light right into the triptych hero */}
-        <div
-          ref={fadeOutRef}
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[#161616] opacity-0"
         />
       </div>
     </section>
