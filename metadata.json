@@ -1,0 +1,6 @@
+{
+  "name": "Danero Arama — Illuminated Garden Portfolio",
+  "description": "A scroll-driven 3D botanical garden portfolio for full-stack developer Danero Arama, opening an heirloom book filled with golden light to reveal services, projects, and contact details.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

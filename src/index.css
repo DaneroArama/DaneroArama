@@ -1,0 +1,563 @@
+@import "tailwindcss";
+
+:root {
+  --da-font-poster: 'Cinzel Decorative', 'Bodoni Moda', Georgia, serif;
+  --da-font-editorial: 'Bodoni Moda', 'Cormorant Garamond', Georgia, serif;
+  --da-font-serif: 'Cormorant Garamond', Georgia, serif;
+  --da-font-body: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --da-font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+
+  --da-charcoal: #161616;
+  --da-charcoal-deep: #111111;
+  --da-charcoal-card: #1c1c1b;
+  --da-bone: #ece5d5;
+  --da-bone-soft: #d5cdbc;
+  --da-ash: #8f897d;
+  --da-rule: rgba(236, 229, 213, 0.22);
+  --da-rule-strong: rgba(236, 229, 213, 0.45);
+  --da-slate-tint: #4c89a1;
+}
+
+@layer base {
+  html {
+    background-color: var(--da-charcoal);
+    color: var(--da-bone);
+    font-family: var(--da-font-body);
+    overflow-x: clip;
+  }
+
+  body {
+    margin: 0;
+    padding: 0;
+    background-color: var(--da-charcoal);
+    color: var(--da-bone);
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}
+
+.da-poster {
+  font-family: var(--da-font-poster);
+}
+
+.da-editorial {
+  font-family: var(--da-font-editorial);
+}
+
+.da-serif {
+  font-family: var(--da-font-serif);
+}
+
+.da-italic {
+  font-family: var(--da-font-serif);
+  font-style: italic;
+}
+
+.da-mono {
+  font-family: var(--da-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Tactile fine matte print grain across editorial surfaces */
+.da-grain {
+  background-color: var(--da-charcoal);
+  background-image:
+    radial-gradient(rgba(236, 229, 213, 0.035) 1px, transparent 0),
+    radial-gradient(rgba(236, 229, 213, 0.025) 1px, transparent 0);
+  background-size: 6px 6px, 11px 11px;
+  background-position: 0 0, 3px 4px;
+}
+
+/* Archival halftone dot screen layered directly over triptych / card imagery */
+.da-halftone {
+  background-image: radial-gradient(rgba(16, 20, 22, 0.58) 1.05px, transparent 1.15px);
+  background-size: 4px 4px;
+}
+
+.da-halftone-fine {
+  background-image: radial-gradient(rgba(17, 17, 17, 0.42) 0.9px, transparent 1.05px);
+  background-size: 3.5px 3.5px;
+}
+
+/* Vertical poster rail typography inspired by museum exhibition posters */
+.da-vertical-text {
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+}
+
+/* 3D playing card helpers */
+.da-perspective {
+  perspective: 1400px;
+}
+
+.da-card-3d {
+  transform-style: preserve-3d;
+}
+
+.da-card-face {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.da-card-back {
+  transform: rotateY(180deg);
+}
+
+/* Clean hidden native scrollbar on the horizontal playing-card rail (paired with custom scroll indicator) */
+.da-no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.da-no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@keyframes daArchRise {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 56px, 0) scaleY(0.92);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scaleY(1);
+  }
+}
+
+@keyframes daTitleReveal {
+  0% {
+    opacity: 0;
+    clip-path: inset(0 0 100% 0);
+    transform: translate3d(0, 26px, 0);
+  }
+  100% {
+    opacity: 1;
+    clip-path: inset(0 0 0% 0);
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes daSigilFade {
+  0% {
+    opacity: 0;
+    transform: scale(0.88);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.da-anim-arch-1 {
+  animation: daArchRise 1s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both;
+}
+.da-anim-arch-2 {
+  animation: daArchRise 1.15s cubic-bezier(0.22, 1, 0.36, 1) 0.22s both;
+}
+.da-anim-arch-3 {
+  animation: daArchRise 1s cubic-bezier(0.22, 1, 0.36, 1) 0.34s both;
+}
+.da-anim-title {
+  animation: daTitleReveal 1s cubic-bezier(0.22, 1, 0.36, 1) 0.45s both;
+}
+.da-anim-sigil {
+  animation: daSigilFade 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.72s both;
+}
+
+@keyframes daCelestialSpin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes daCelestialSpinReverse {
+  0% {
+    transform: rotate(360deg);
+  }
+  100% {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes daTarotFadeUp {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.da-celestial-spin {
+  animation: daCelestialSpin 14s linear infinite;
+}
+
+.da-celestial-spin-rev {
+  animation: daCelestialSpinReverse 22s linear infinite;
+}
+
+.da-tarot-fade-up {
+  animation: daTarotFadeUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Awakening title: already present, revealed word-by-word as the fluid rises.
+   difference-blending automatically flips the ink from light to dark wherever
+   the white flood passes behind the letters. */
+@keyframes daAwakeKicker {
+  0% {
+    opacity: 0;
+    letter-spacing: 0.42em;
+    transform: translate3d(0, 8px, 0);
+  }
+  100% {
+    opacity: 1;
+    letter-spacing: 0.28em;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes daAwakeWord {
+  0% {
+    opacity: 0;
+    filter: blur(10px);
+    transform: translate3d(0, 0.52em, 0) scale(0.96);
+  }
+  55% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    filter: blur(0);
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes daScrimIn {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 0.96;
+  }
+}
+
+.da-awake-scrim {
+  background: #121211;
+  animation: daScrimIn 800ms ease-out both;
+}
+
+.da-awake-copy {
+  color: #f6f2e8;
+  mix-blend-mode: difference;
+}
+
+.da-awake-kicker {
+  animation: daAwakeKicker 1s cubic-bezier(0.16, 1, 0.3, 1) 60ms both;
+}
+
+.da-awake-word {
+  animation: daAwakeWord 1.15s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: calc(120ms + var(--word-i, 0) * 110ms);
+  will-change: transform, filter, opacity;
+}
+
+/* Small editorial text micro-motions used across the oracle phases */
+@keyframes daTextSwap {
+  0% {
+    opacity: 0;
+    filter: blur(3px);
+    transform: translate3d(0, 6px, 0);
+  }
+  100% {
+    opacity: 1;
+    filter: blur(0);
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes daEnterRise {
+  0% {
+    opacity: 0;
+    filter: blur(5px);
+    transform: translate3d(0, 14px, 0);
+  }
+  100% {
+    opacity: 1;
+    filter: blur(0);
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes daCaptionEnter {
+  0% {
+    opacity: 0;
+    filter: blur(4px);
+    transform: translate3d(0, 12px, 0);
+  }
+  100% {
+    opacity: 1;
+    filter: blur(0);
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes daSealPop {
+  0% {
+    transform: scale(0.95);
+  }
+  55% {
+    transform: scale(1.035);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes daCardFloat {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -6px;
+  }
+}
+
+.da-text-swap {
+  display: inline-block;
+  animation: daTextSwap 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.da-enter-rise {
+  animation: daEnterRise 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.da-caption-enter {
+  animation: daCaptionEnter 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.da-seal-pop {
+  animation: daSealPop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.da-card-float {
+  animation: daCardFloat 6s ease-in-out infinite;
+}
+
+.da-micro-link {
+  display: inline-flex;
+  align-items: center;
+}
+
+.da-micro-arrow {
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.da-micro-link:hover .da-micro-arrow {
+  transform: translate3d(4px, 0, 0);
+}
+
+.da-micro-btn:hover .da-micro-arrow {
+  transform: translate3d(3px, -3px, 0);
+}
+
+.da-micro-btn:focus-visible,
+.da-micro-link:focus-visible {
+  outline: 2px solid #161614;
+  outline-offset: 4px;
+}
+
+/* Awakening orbit system — stars & crescent moons circling the Future card */
+@keyframes daOrbitSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes daOrbitSpinReverse {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+.da-orbit-system {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+@keyframes daHaloBreath {
+  0%,
+  100% {
+    opacity: 0.86;
+    transform: translate(-50%, -50%) scale(0.97);
+  }
+  50% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.04);
+  }
+}
+
+.da-orbit-halo {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  border-radius: 9999px;
+  background: radial-gradient(
+    circle,
+    rgba(255, 255, 255, 0.96) 0%,
+    rgba(255, 255, 255, 0.52) 36%,
+    rgba(246, 242, 232, 0) 70%
+  );
+  animation: daHaloBreath 7s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.da-orbit-ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--orbit-d);
+  height: var(--orbit-d);
+  margin-left: calc(var(--orbit-d) * -0.5);
+  margin-top: calc(var(--orbit-d) * -0.5);
+  border: 1px solid rgba(22, 22, 20, 0.13);
+  border-radius: 9999px;
+  animation: daOrbitSpin var(--orbit-duration, 32s) linear infinite;
+  animation-delay: var(--orbit-delay, 0s);
+  will-change: transform;
+}
+
+.da-orbit-ring[data-dir='reverse'] {
+  border-style: dashed;
+  border-color: rgba(22, 22, 20, 0.17);
+  animation-name: daOrbitSpinReverse;
+}
+
+.da-orbit-arm {
+  position: absolute;
+  inset: 0;
+  transform: rotate(var(--orbit-angle, 0deg));
+}
+
+.da-orbit-body {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  transform: translate(-50%, -50%);
+}
+
+.da-orbit-body-inner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: daOrbitSpinReverse var(--orbit-duration, 32s) linear infinite;
+  animation-delay: var(--orbit-delay, 0s);
+  will-change: transform;
+}
+
+.da-orbit-ring[data-dir='reverse'] .da-orbit-body-inner {
+  animation-name: daOrbitSpin;
+}
+
+@keyframes daOrbitTwinkle {
+  0%,
+  100% {
+    opacity: 0.74;
+    filter: drop-shadow(0 0 0 rgba(22, 22, 20, 0));
+  }
+  50% {
+    opacity: 1;
+    filter: drop-shadow(0 0 6px rgba(22, 22, 20, 0.2));
+  }
+}
+
+.da-orbit-icon {
+  display: block;
+  line-height: 0;
+  animation: daOrbitTwinkle 4.6s ease-in-out infinite;
+  animation-delay: var(--orbit-delay, 0s);
+}
+
+/* CSS fallback for the WebGL ivory flood when WebGL is unavailable */
+@keyframes daFloodFallbackRise {
+  0% {
+    transform: translate3d(0, 108vh, 0) scaleY(0.96);
+  }
+  100% {
+    transform: translate3d(0, -14vh, 0) scaleY(1.06);
+  }
+}
+
+.da-flood-fallback-sheet {
+  position: absolute;
+  left: -12vw;
+  right: -12vw;
+  top: 0;
+  height: 130vh;
+  animation-name: daFloodFallbackRise;
+  animation-timing-function: cubic-bezier(0.3, 0, 0.2, 1);
+  animation-fill-mode: forwards;
+  will-change: transform;
+}
+
+.da-flood-fallback-wave {
+  position: absolute;
+  inset: 0;
+  border-radius: 46% 54% 0 0 / 14vh 11vh 0 0;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.96) 3%,
+    #f6f2e8 16%,
+    #f6f2e8 100%
+  );
+  box-shadow: 0 -22px 90px rgba(255, 255, 255, 0.7);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .da-reduce-motion,
+  .da-anim-arch-1,
+  .da-anim-arch-2,
+  .da-anim-arch-3,
+  .da-anim-title,
+  .da-anim-sigil,
+  .da-celestial-spin,
+  .da-celestial-spin-rev,
+  .da-tarot-fade-up,
+  .da-orbit-ring,
+  .da-orbit-body-inner,
+  .da-orbit-halo,
+  .da-orbit-icon,
+  .da-orbit-system,
+  .da-awake-scrim,
+  .da-awake-kicker,
+  .da-awake-word,
+  .da-text-swap,
+  .da-enter-rise,
+  .da-caption-enter,
+  .da-seal-pop,
+  .da-card-float,
+  .da-micro-arrow,
+  .da-micro-btn,
+  .da-micro-link,
+  .da-flood-fallback-sheet {
+    transition: none !important;
+    animation: none !important;
+  }
+}
