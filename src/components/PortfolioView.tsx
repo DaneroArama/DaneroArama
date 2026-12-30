@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react';
 import { ArrowUp, ArrowUpRight, CheckCircle2 } from 'lucide-react';
 import { CONTENT } from '../content/portfolio';
+import summonConnection from '../assets/images/summon-connection.webp';
 import {
   CelestialStar,
   EclipseDisc,
@@ -473,12 +474,12 @@ export function PortfolioView({ onReturnToGarden }: PortfolioViewProps) {
         id="contact"
         className="da-grain w-full px-4 py-16 sm:px-8 sm:py-24 lg:px-14"
       >
-        <PosterFrame rounded className="relative overflow-hidden bg-[#141413]">
+        <PosterFrame rounded className="relative overflow-hidden bg-black">
           <img
-            src="/src/assets/images/projects/uxmm-hub.webp"
+            src={summonConnection}
             alt=""
             referrerPolicy="no-referrer"
-            className="da-contact-bg pointer-events-none absolute inset-0 h-full w-full object-cover opacity-14 grayscale contrast-125"
+            className="da-contact-bg pointer-events-none absolute inset-0 h-full w-full object-cover opacity-25 grayscale contrast-125"
           />
           <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-12 p-8 sm:p-14 lg:p-20 items-center">
             <div className="lg:col-span-5 space-y-6 text-center lg:text-left">
