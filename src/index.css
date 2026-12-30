@@ -894,9 +894,31 @@
   }
 }
 
+.da-contact-art {
+  /* The absolutely positioned artwork layer provides the actual poster size. */
+  container-type: size;
+}
+
 .da-contact-bg {
   animation: daContactDrift 18s ease-in-out infinite alternate;
   will-change: transform;
+}
+
+/* Portrait screens: turn the panoramic artwork into two vertical reaching
+   hands, fitting its entire length inside the poster instead of cropping it.
+   Independent translate/rotate properties keep daContactDrift intact. */
+@media (max-width: 767px) and (orientation: portrait) {
+  .da-contact-bg {
+    inset: auto;
+    top: 50%;
+    left: 50%;
+    width: 90cqh;
+    height: 100cqw;
+    max-width: none;
+    object-fit: contain;
+    translate: -50% -50%;
+    rotate: -90deg;
+  }
 }
 
 /* Awakening orbit system — stars & crescent moons circling the Future card */
