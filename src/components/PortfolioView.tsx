@@ -57,6 +57,8 @@ export function PortfolioView({ onReturnToGarden }: PortfolioViewProps) {
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
   const [submittedName, setSubmittedName] = useState<string | null>(null);
+  const [isSending, setIsSending] = useState(false);
+  const sendingRef = useRef(false);
 
   // Scroll-triggered text/micro reveals for every [data-reveal] element.
   // Reduced-motion users get the content immediately (CSS also forces it).
@@ -88,30 +90,75 @@ export function PortfolioView({ onReturnToGarden }: PortfolioViewProps) {
     return () => observer.disconnect();
   }, []);
 
-  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (sendingRef.current) return;
+
     const trimmedName = name.trim();
     const trimmedEmail = email.trim();
     const trimmedMsg = message.trim();
+    setSubmittedName(null);
 
-    if (!trimmedName) {
-      setError('Enter your name.');
+    if (!trimmedName || trimmedName.length > 100) {
+      setError('Enter your name (up to 100 characters).');
       return;
     }
-    if (!trimmedEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+    if (trimmedEmail.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
       setError('Enter a valid email.');
       return;
     }
-    if (trimmedMsg.length < 6) {
-      setError('Write a brief message.');
+    if (trimmedMsg.length < 6 || trimmedMsg.length > 5000) {
+      setError('Write a message between 6 and 5,000 characters.');
       return;
     }
 
+    const formId = import.meta.env.VITE_FORMSPREE_FORM_ID?.trim();
+    if (!formId || !/^[a-zA-Z0-9]+$/.test(formId)) {
+      setError('The contact form is not available yet. Please use the email or LinkedIn link.');
+      return;
+    }
+
+    const form = e.currentTarget;
+    const data = new FormData(form);
+    data.set('name', trimmedName);
+    data.set('email', trimmedEmail);
+    data.set('message', trimmedMsg);
+
+    sendingRef.current = true;
+    setIsSending(true);
     setError('');
-    setSubmittedName(trimmedName);
-    setName('');
-    setEmail('');
-    setMessage('');
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), 15000);
+
+    try {
+      const response = await fetch(`https://formspree.io/f/${formId}`, {
+        method: 'POST',
+        body: data,
+        headers: { Accept: 'application/json' },
+        signal: controller.signal,
+      });
+
+      if (!response.ok) {
+        setError(
+          response.status === 429
+            ? 'Too many messages right now. Please try again later or email me directly.'
+            : 'Your message could not be submitted. Please try again or use the email link.'
+        );
+        return;
+      }
+
+      setSubmittedName(trimmedName);
+      setName('');
+      setEmail('');
+      setMessage('');
+      form.reset();
+    } catch {
+      setError('Unable to confirm submission. Please check your connection or use the email link.');
+    } finally {
+      window.clearTimeout(timeout);
+      sendingRef.current = false;
+      setIsSending(false);
+    }
   };
 
   return (
@@ -521,12 +568,18 @@ export function PortfolioView({ onReturnToGarden }: PortfolioViewProps) {
             </div>
 
             <div className="lg:col-span-7">
-              <form onSubmit={handleSubmit} noValidate className="space-y-6">
+              <form onSubmit={handleSubmit} noValidate aria-busy={isSending} className="space-y-6">
+                <input type="text" name="_gotcha" hidden tabIndex={-1} autoComplete="off" />
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                   <div data-reveal="fade" style={revealDelay(120)} className="da-reveal">
                     <input
                       id="contact-name"
+                      name="name"
                       type="text"
+                      autoComplete="name"
+                      required
+                      maxLength={100}
+                      disabled={isSending}
                       aria-label="Your name"
                       value={name}
                       onChange={(e) => setName(e.target.value)}
@@ -537,7 +590,12 @@ export function PortfolioView({ onReturnToGarden }: PortfolioViewProps) {
                   <div data-reveal="fade" style={revealDelay(180)} className="da-reveal">
                     <input
                       id="contact-email"
+                      name="email"
                       type="email"
+                      autoComplete="email"
+                      required
+                      maxLength={254}
+                      disabled={isSending}
                       aria-label="Your email"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
@@ -549,7 +607,12 @@ export function PortfolioView({ onReturnToGarden }: PortfolioViewProps) {
                 <div data-reveal="fade" style={revealDelay(240)} className="da-reveal">
                   <textarea
                     id="contact-message"
+                    name="message"
                     rows={3}
+                    required
+                    minLength={6}
+                    maxLength={5000}
+                    disabled={isSending}
                     aria-label="Message"
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
@@ -571,7 +634,7 @@ export function PortfolioView({ onReturnToGarden }: PortfolioViewProps) {
                   >
                     <CheckCircle2 className="h-4 w-4 shrink-0" />
                     <span>
-                      Received locally, {submittedName}. Email {CONTENT.email} or reach me on LinkedIn for an immediate reply.
+                      Message submitted, {submittedName}. Thank you for reaching out!
                     </span>
                   </div>
                 )}
@@ -579,9 +642,10 @@ export function PortfolioView({ onReturnToGarden }: PortfolioViewProps) {
                 <div data-reveal="fade" style={revealDelay(320)} className="da-reveal">
                   <button
                     type="submit"
-                    className="da-submit min-h-[46px] bg-[#ece5d5] px-8 py-3 da-mono text-[11px] font-medium uppercase tracking-[0.22em] text-[#161616] hover:bg-white cursor-pointer"
+                    disabled={isSending}
+                    className="da-submit disabled:cursor-not-allowed disabled:opacity-60 min-h-[46px] bg-[#ece5d5] px-8 py-3 da-mono text-[11px] font-medium uppercase tracking-[0.22em] text-[#161616] hover:bg-white cursor-pointer"
                   >
-                    Dispatch Message
+                    {isSending ? 'Dispatching…' : 'Dispatch Message'}
                   </button>
                 </div>
               </form>
