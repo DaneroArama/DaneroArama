@@ -36,7 +36,7 @@ export function FutureArcanaCard({
           className={`h-16 w-16 text-[#ece5d5] sm:h-20 sm:w-20 ${spinning ? 'da-celestial-spin-rev' : ''}`}
         />
         <OrbitalGlobe
-          className={`w-24 text-[#ece5d5]/85 sm:w-28 ${spinning ? 'da-celestial-spin' : ''}`}
+          className={`w-24 text-[#ece5d5]/85 sm:w-28`}
         />
       </div>
 

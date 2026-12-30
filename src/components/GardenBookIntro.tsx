@@ -99,7 +99,7 @@ export function GardenBookIntro({ onSectionMeasure }: GardenBookIntroProps) {
       aria-label="Danero Arama 3D monochrome garden book intro"
       className="relative w-full h-[220svh] bg-[#161616] select-none"
     >
-      <div className="sticky top-0 h-[100svh] w-full overflow-hidden bg-[#161616]">
+      <div className="da-viewport-stage sticky top-0 w-full overflow-hidden bg-[#161616]">
         {/* Isolated WebGL canvas mount (strictly no sibling UI clutter) */}
         <div ref={canvasMountRef} className="absolute inset-0 h-full w-full" />
 

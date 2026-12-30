@@ -278,7 +278,7 @@ export function CardDeckSection({
           onPointerMove={onPointerMove}
           onPointerUp={endDrag}
           onPointerLeave={endDrag}
-          className="sticky top-0 flex h-[100svh] w-full flex-col justify-between overflow-hidden pt-16 pb-4 sm:pt-18 sm:pb-6 select-none touch-pan-y cursor-grab active:cursor-grabbing"
+          className="da-viewport-stage sticky top-0 flex w-full flex-col justify-between overflow-hidden pt-16 pb-4 sm:pt-18 sm:pb-6 select-none touch-pan-y cursor-grab active:cursor-grabbing"
         >
           {/* Compact top hairline header preserving maximum card height */}
           <div className="relative z-30 flex flex-col items-start gap-2 sm:flex-row sm:items-end sm:justify-between border-b border-[#ece5d5]/20 px-5 sm:px-10 lg:px-14 pb-3">
@@ -466,17 +466,16 @@ export function CardDeckSection({
                           </div>
                         </div>
 
-                        <div className="relative my-2 flex flex-1 min-h-0 flex-col items-center justify-center overflow-hidden rounded-t-full border border-[#161614]/35 bg-[#191917] px-2 pt-7 pb-3">
-                          <div className="da-halftone-fine absolute inset-0 opacity-40" />
-                          <div className="relative z-10 w-full overflow-hidden border border-[#ece5d5]/28 bg-[#121210] shadow-[0_8px_22px_rgba(0,0,0,0.55)]">
-                            <img
-                              src={entry.project.image}
-                              alt={entry.project.imageAlt}
-                              referrerPolicy="no-referrer"
-                              className="aspect-[16/9] w-full object-cover object-top grayscale contrast-115 brightness-96 transition-transform duration-500 group-hover:scale-[1.04]"
-                            />
-                          </div>
-                          <p className="relative z-10 mt-2.5 da-mono text-[8px] uppercase tracking-[0.2em] text-[#b8b0a0] truncate max-w-full">
+                        <div className="relative my-2 flex flex-1 min-h-0 flex-col justify-end overflow-hidden rounded-t-full border border-[#161614]/35 bg-[#121210] px-2 pb-3">
+                          <img
+                            src={entry.project.image}
+                            alt={entry.project.imageAlt}
+                            referrerPolicy="no-referrer"
+                            className="absolute inset-0 h-full w-full object-cover object-top grayscale contrast-115 brightness-96 transition-transform duration-500 group-hover:scale-[1.04]"
+                          />
+                          <div className="da-halftone-fine pointer-events-none absolute inset-0 z-[1] opacity-40" />
+                          <div className="pointer-events-none absolute inset-x-0 bottom-0 z-[2] h-1/2 bg-gradient-to-t from-[#121210]/90 via-[#121210]/35 to-transparent" />
+                          <p className="relative z-10 px-1 da-mono text-[8px] uppercase tracking-[0.2em] text-[#ece5d5]/85 truncate max-w-full">
                             {entry.project.company}
                           </p>
                         </div>

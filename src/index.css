@@ -113,6 +113,15 @@
   scrollbar-width: none;
 }
 
+/* Full visible viewport height that follows mobile browser chrome collapsing.
+   100svh is the "small" viewport (URL bar visible); when the bar hides the
+   real viewport grows to 100dvh, so a 100svh sticky stage would leave a blank
+   strip underneath. Fall back to 100svh on browsers without dvh support. */
+.da-viewport-stage {
+  height: 100svh;
+  height: 100dvh;
+}
+
 @keyframes daSigilFade {
   0% {
     opacity: 0;
@@ -635,6 +644,261 @@
   outline-offset: 4px;
 }
 
+/* ---- PortfolioView scroll-triggered text & micro-motion ---- */
+.da-split-word {
+  display: inline-block;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .da-reveal {
+    opacity: 0;
+    transform: translate3d(0, 22px, 0);
+    filter: blur(5px);
+    transition:
+      opacity 0.85s cubic-bezier(0.16, 1, 0.3, 1) var(--reveal-delay, 0ms),
+      transform 0.85s cubic-bezier(0.16, 1, 0.3, 1) var(--reveal-delay, 0ms),
+      filter 0.85s cubic-bezier(0.16, 1, 0.3, 1) var(--reveal-delay, 0ms);
+  }
+
+  .da-reveal[data-reveal='left'] {
+    transform: translate3d(-26px, 0, 0);
+  }
+  .da-reveal[data-reveal='right'] {
+    transform: translate3d(26px, 0, 0);
+  }
+  .da-reveal[data-reveal='scale'] {
+    transform: scale(0.9);
+  }
+
+  .da-reveal[data-reveal='line'] {
+    opacity: 1;
+    filter: none;
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 0.95s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms);
+  }
+
+  .da-reveal[data-reveal='image'] .da-reveal-img {
+    transform: scale(1.07);
+    transition: transform 1.5s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms);
+  }
+
+  .da-reveal[data-reveal='split'] {
+    opacity: 1;
+    filter: none;
+    transform: none;
+  }
+  .da-split-word {
+    opacity: 0;
+    filter: blur(6px);
+    transform: translate3d(0, 0.55em, 0);
+    transition:
+      opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1)
+        calc(var(--reveal-delay, 0ms) + var(--word-delay, 0ms)),
+      transform 0.95s cubic-bezier(0.16, 1, 0.3, 1)
+        calc(var(--reveal-delay, 0ms) + var(--word-delay, 0ms)),
+      filter 0.8s cubic-bezier(0.16, 1, 0.3, 1)
+        calc(var(--reveal-delay, 0ms) + var(--word-delay, 0ms));
+  }
+
+  .da-reveal.is-inview {
+    opacity: 1;
+    filter: blur(0);
+    transform: none;
+  }
+  .da-reveal[data-reveal='line'].is-inview {
+    transform: scaleX(1);
+  }
+  .da-reveal[data-reveal='image'].is-inview .da-reveal-img {
+    transform: scale(1);
+  }
+  .da-reveal[data-reveal='split'].is-inview .da-split-word {
+    opacity: 1;
+    filter: blur(0);
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* Micro-motion shared across Vanguard / Maker / Summon */
+.da-micro-spin-slow {
+  transform-origin: center;
+  animation: daCelestialSpin 34s linear infinite;
+}
+.da-micro-spin-rev {
+  transform-origin: center;
+  animation: daCelestialSpinReverse 26s linear infinite;
+}
+.da-micro-pulse {
+  transform-origin: center;
+  animation: daHeroPulse 5.5s ease-in-out infinite;
+}
+.da-micro-float {
+  animation: daHeroFloat 7s ease-in-out infinite;
+}
+.da-micro-twinkle {
+  animation: daHeroTwinkle 4.2s ease-in-out infinite;
+}
+.da-micro-twinkle-late {
+  animation-delay: -1.9s;
+  animation-duration: 5.4s;
+}
+
+@keyframes daMicroScan {
+  0% {
+    transform: translate3d(-180%, 0, 0);
+  }
+  58%,
+  100% {
+    transform: translate3d(360%, 0, 0);
+  }
+}
+
+.da-plate-scan {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.da-plate-scan::after {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 34%;
+  background: linear-gradient(
+    100deg,
+    transparent 0%,
+    rgba(236, 229, 213, 0.07) 40%,
+    rgba(236, 229, 213, 0.22) 50%,
+    rgba(236, 229, 213, 0.07) 60%,
+    transparent 100%
+  );
+  transform: translate3d(-180%, 0, 0);
+  animation: daMicroScan 8.5s cubic-bezier(0.3, 0, 0.2, 1) infinite;
+}
+
+@keyframes daMicroBarcodeScan {
+  0% {
+    transform: translate3d(-160%, 0, 0);
+  }
+  55%,
+  100% {
+    transform: translate3d(420%, 0, 0);
+  }
+}
+
+.da-barcode-scan {
+  left: 0;
+  background: linear-gradient(90deg, transparent, rgba(236, 229, 213, 0.55), transparent);
+  animation: daMicroBarcodeScan 5.8s cubic-bezier(0.3, 0, 0.2, 1) infinite;
+}
+
+.da-service-card {
+  position: relative;
+}
+.da-service-card > * {
+  position: relative;
+  z-index: 1;
+}
+.da-service-card::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  z-index: 2;
+  height: 1px;
+  background: #ece5d5;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.da-service-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: rgba(236, 229, 213, 0.045);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.5s ease;
+}
+.da-service-card:hover::before {
+  transform: scaleX(1);
+}
+.da-service-card:hover::after {
+  opacity: 1;
+}
+.da-service-index {
+  transition: letter-spacing 0.5s ease, color 0.5s ease;
+}
+.da-service-card:hover .da-service-index {
+  letter-spacing: 0.3em;
+  color: #ece5d5;
+}
+.da-service-title {
+  transition: letter-spacing 0.45s ease;
+}
+.da-service-card:hover .da-service-title {
+  letter-spacing: 0.02em;
+}
+.da-service-desc {
+  transition: color 0.45s ease;
+}
+.da-service-card:hover .da-service-desc {
+  color: #ece5d5;
+}
+
+.da-stat-value {
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.da-stat:hover .da-stat-value {
+  transform: translate3d(0, -3px, 0);
+}
+
+.da-field {
+  transition:
+    border-color 0.35s ease,
+    background-color 0.35s ease,
+    padding-left 0.35s ease;
+}
+.da-field:hover {
+  border-color: rgba(236, 229, 213, 0.7);
+}
+.da-field:focus {
+  border-color: #ece5d5;
+  background-color: rgba(236, 229, 213, 0.05);
+  padding-left: 0.65rem;
+}
+
+.da-submit {
+  transition:
+    background-color 0.35s ease,
+    letter-spacing 0.45s ease,
+    box-shadow 0.45s ease,
+    transform 0.35s ease;
+}
+.da-submit:hover {
+  letter-spacing: 0.26em;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+  transform: translate3d(0, -1px, 0);
+}
+.da-submit:active {
+  transform: translate3d(0, 0, 0);
+}
+
+@keyframes daContactDrift {
+  0% {
+    transform: scale(1.04) translate3d(0, 0, 0);
+  }
+  100% {
+    transform: scale(1.1) translate3d(-1.2%, -1.2%, 0);
+  }
+}
+
+.da-contact-bg {
+  animation: daContactDrift 18s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
 /* Awakening orbit system — stars & crescent moons circling the Future card */
 @keyframes daOrbitSpin {
   from {
@@ -841,6 +1105,25 @@
   .da-micro-arrow,
   .da-micro-btn,
   .da-micro-link,
+  .da-reveal,
+  .da-split-word,
+  .da-micro-spin-slow,
+  .da-micro-spin-rev,
+  .da-micro-pulse,
+  .da-micro-float,
+  .da-micro-twinkle,
+  .da-micro-twinkle-late,
+  .da-plate-scan::after,
+  .da-barcode-scan,
+  .da-service-card::before,
+  .da-service-card::after,
+  .da-service-index,
+  .da-service-title,
+  .da-service-desc,
+  .da-stat-value,
+  .da-field,
+  .da-submit,
+  .da-contact-bg,
   .da-flood-fallback-sheet {
     transition: none !important;
     animation: none !important;

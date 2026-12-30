@@ -13,6 +13,8 @@ import Lenis from 'lenis';
 
 let lenis: Lenis | null = null;
 let lockDepth = 0;
+let prevHtmlOverflow: string | null = null;
+let prevHtmlScrollbarGutter: string | null = null;
 
 export function initSmoothScroll(): () => void {
   if (lenis) return () => {};
@@ -39,12 +41,34 @@ export function initSmoothScroll(): () => void {
 export function lockSmoothScroll(): void {
   lockDepth += 1;
   lenis?.stop();
+
+  if (lockDepth === 1 && typeof document !== 'undefined') {
+    const html = document.documentElement;
+    prevHtmlOverflow = html.style.overflow;
+    prevHtmlScrollbarGutter = html.style.scrollbarGutter;
+    // Lock the root scroller (<html>), NOT <body>: putting overflow:hidden on
+    // <body> turns it into a scroll container and breaks every `position: sticky`
+    // stage behind the overlay (the deck jumps up out of its pinned track).
+    // Reserving the scrollbar gutter prevents any horizontal layout shift.
+    html.style.scrollbarGutter = 'stable';
+    html.style.overflow = 'hidden';
+  }
 }
 
 /** Resume page smoothing once the last overlay has closed. */
 export function unlockSmoothScroll(): void {
   lockDepth = Math.max(0, lockDepth - 1);
-  if (lockDepth === 0) lenis?.start();
+  if (lockDepth === 0) {
+    lenis?.start();
+
+    if (prevHtmlOverflow !== null && typeof document !== 'undefined') {
+      const html = document.documentElement;
+      html.style.overflow = prevHtmlOverflow;
+      html.style.scrollbarGutter = prevHtmlScrollbarGutter ?? '';
+      prevHtmlOverflow = null;
+      prevHtmlScrollbarGutter = null;
+    }
+  }
 }
 
 /** Smoothly scroll to a section by DOM id. */

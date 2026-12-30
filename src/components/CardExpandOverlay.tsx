@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, ArrowUpRight, X } from 'lucide-react';
 import type { ProjectItem } from '../content/portfolio';
 import { lockSmoothScroll, unlockSmoothScroll } from '../lib/smoothScroll';
@@ -26,6 +26,11 @@ export function CardExpandOverlay({
 }: CardExpandOverlayProps) {
   const [phase, setPhase] = useState<'origin' | 'expanded' | 'closing'>('origin');
   const [showContent, setShowContent] = useState(false);
+  // Keep the shell clipped while it morphs out of the small deck card so the
+  // tall editorial content can never flash a scrollbar mid-transition.
+  const [scrollReady, setScrollReady] = useState(false);
+  const shellRef = useRef<HTMLDivElement>(null);
+  const scrollReadyTimerRef = useRef<number | null>(null);
 
   const reduced =
     typeof window !== 'undefined' &&
@@ -39,34 +44,51 @@ export function CardExpandOverlay({
     return () => unlockSmoothScroll();
   }, [isOpen]);
 
+  const clearScrollReadyTimer = useCallback(() => {
+    if (scrollReadyTimerRef.current !== null) {
+      window.clearTimeout(scrollReadyTimerRef.current);
+      scrollReadyTimerRef.current = null;
+    }
+  }, []);
+
   const triggerClose = useCallback(() => {
+    clearScrollReadyTimer();
+    setScrollReady(false);
     setShowContent(false);
     setPhase('closing');
     const delay = reduced ? 0 : 440;
     window.setTimeout(() => {
       onCloseComplete();
     }, delay);
-  }, [onCloseComplete, reduced]);
+  }, [clearScrollReadyTimer, onCloseComplete, reduced]);
 
   useLayoutEffect(() => {
     if (!project) return;
+    clearScrollReadyTimer();
+    setScrollReady(false);
     setShowContent(false);
     setPhase('origin');
+    if (shellRef.current) shellRef.current.scrollTop = 0;
     // Double rAF guarantees the origin bounding box paints before animating to fullscreen
     const id1 = requestAnimationFrame(() => {
       const id2 = requestAnimationFrame(() => {
         setPhase('expanded');
         window.setTimeout(() => setShowContent(true), reduced ? 0 : 190);
+        // Enable scrolling only after the 460ms morph has fully landed.
+        scrollReadyTimerRef.current = window.setTimeout(
+          () => setScrollReady(true),
+          reduced ? 0 : 520
+        );
       });
       return () => cancelAnimationFrame(id2);
     });
     return () => cancelAnimationFrame(id1);
-  }, [project, reduced]);
+  }, [project, reduced, clearScrollReadyTimer]);
+
+  useEffect(() => clearScrollReadyTimer, [clearScrollReadyTimer]);
 
   useEffect(() => {
     if (!project) return;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
 
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') triggerClose();
@@ -81,7 +103,6 @@ export function CardExpandOverlay({
     };
     window.addEventListener('keydown', onKey);
     return () => {
-      document.body.style.overflow = prevOverflow;
       window.removeEventListener('keydown', onKey);
     };
   }, [project, allProjects, onStepProject, triggerClose]);
@@ -99,7 +120,7 @@ export function CardExpandOverlay({
           top: 0,
           left: 0,
           width: '100vw',
-          height: '100svh',
+          height: '100dvh',
           borderRadius: 0,
         }
       : {
@@ -128,8 +149,11 @@ export function CardExpandOverlay({
 
       {/* Morphing full-viewport card shell */}
       <div
+        ref={shellRef}
         data-lenis-prevent
-        className="da-grain fixed z-10 flex flex-col overflow-y-auto border border-[#ece5d5]/40 bg-[#161616] text-[#ece5d5] shadow-2xl"
+        className={`da-grain fixed z-10 flex flex-col border border-[#ece5d5]/40 bg-[#161616] text-[#ece5d5] shadow-2xl ${
+          scrollReady ? 'overflow-y-auto overscroll-contain' : 'overflow-hidden'
+        }`}
         style={{
           ...boxStyle,
           transition: reduced
@@ -179,22 +203,29 @@ export function CardExpandOverlay({
           <div className="grid flex-1 w-full grid-cols-1 lg:grid-cols-12 items-center gap-10 lg:gap-16 px-6 sm:px-10 lg:px-16 2xl:px-24 py-10 sm:py-14">
             {/* Left arched monochrome halftone artwork */}
             <div className="lg:col-span-5 flex justify-center">
-              <div className="relative flex w-full max-w-[340px] sm:max-w-[440px] lg:max-w-[480px] flex-col items-center justify-center gap-6 overflow-hidden rounded-t-full border border-[#ece5d5]/35 bg-[#1c1c1b] px-4 pt-12 pb-8 sm:px-6 sm:pt-16 sm:pb-10">
-                <div className="da-halftone absolute inset-0 opacity-45" />
-                <div className="relative z-10 text-[#ece5d5]/85 pointer-events-none">
-                  <OrbitalGlobe className="w-28 sm:w-36" />
+              <div className="relative flex w-full max-w-[340px] sm:max-w-[440px] lg:max-w-[480px] flex-col overflow-hidden rounded-t-full border border-[#ece5d5]/35 bg-[#1c1c1b]">
+                {/* Rounded crown with orbital globe */}
+                <div className="relative flex shrink-0 justify-center px-4 pt-12 pb-5 sm:px-6 sm:pt-16 sm:pb-7">
+                  <div className="da-halftone absolute inset-0 opacity-45" />
+                  <div className="relative z-10 text-[#ece5d5]/85 pointer-events-none">
+                    <OrbitalGlobe className="w-28 sm:w-36" />
+                  </div>
                 </div>
-                <div className="relative z-10 w-full overflow-hidden border border-[#ece5d5]/35 bg-[#111110] shadow-[0_18px_48px_rgba(0,0,0,0.65)]">
+
+                {/* Lower rectangle area filled by the project screenshot */}
+                <div className="relative min-h-[280px] flex-1 overflow-hidden sm:min-h-[280px]">
                   <img
                     src={project.image}
                     alt={project.imageAlt}
                     referrerPolicy="no-referrer"
-                    className="aspect-[16/9] w-full object-cover object-top grayscale contrast-115 brightness-95"
+                    className="absolute bottom-0 max-h-[220px] md:max-h-[280px] w-full object-cover object-top grayscale contrast-115 brightness-95"
                   />
+                  <div className="da-halftone pointer-events-none absolute inset-0 opacity-35" />
+                  <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-[#111110]/92 via-[#111110]/35 to-transparent" />
+                  <p className="absolute inset-x-0 bottom-0 z-10 px-4 pb-4 da-mono text-[10px] uppercase tracking-[0.24em] text-[#ece5d5]/85 sm:px-6 sm:pb-5">
+                    {project.company} · {project.roleTitle}
+                  </p>
                 </div>
-                <p className="relative z-10 da-mono text-[10px] uppercase tracking-[0.24em] text-[#b8b0a0]">
-                  {project.company} · {project.roleTitle}
-                </p>
               </div>
             </div>
 

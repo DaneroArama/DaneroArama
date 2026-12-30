@@ -45,7 +45,7 @@ export interface SocialLink {
 
 /**
  * Single editable content source synced from https://danero-arama.vercel.app/.
- * All 8 shipped projects, services, experience, education, and contact links
+ * All 9 shipped projects, services, experience, education, and contact links
  * reflect Danero's current live portfolio.
  */
 export const CONTENT = {
@@ -71,7 +71,7 @@ export const CONTENT = {
   quote: '"The goal is not to be better than the other man, but yourself."',
   stats: [
     { value: '1+', label: 'Years Experience' },
-    { value: '8', label: 'Projects Shipped' },
+    { value: '9', label: 'Projects Shipped' },
     { value: '3', label: 'Roles Active' },
     { value: '3', label: 'Languages' },
   ],
@@ -126,7 +126,7 @@ export const CONTENT = {
     },
     {
       id: 'uxmm-volunteer',
-      period: '02/2025 – Present',
+      period: '02/2025 – 10/2026',
       role: 'Development Specialist',
       company: 'UXMM',
       mode: 'Volunteer',
@@ -142,7 +142,7 @@ export const CONTENT = {
   languages: [
     { name: 'Myanmar', level: 'Native' },
     { name: 'English', level: 'Professional Working Proficiency' },
-    { name: 'Japanese', level: 'JLPT N' },
+    { name: 'Japanese', level: 'JLPT N4' },
   ],
   projects: [
     {
@@ -157,7 +157,7 @@ export const CONTENT = {
       category: 'MyJobs.com.mm · Recruitment Platform',
       summary:
         'Job search and recruitment platform connecting job seekers with employers across Myanmar.',
-      lore: 'Leading card of the deck — built for speed, reach, and daily reliability at national scale.',
+      lore: 'The Best Place to Find your Dream Job.',
       details:
         'Job search and recruitment platform connecting job seekers with employers across Myanmar. Built with modern web technologies for optimal performance, responsiveness, and cross-browser consistency.',
       highlights: [
@@ -182,7 +182,7 @@ export const CONTENT = {
       year: '2025',
       category: 'EzyProduct · Product Landing',
       summary: 'A landing page for the EzyStamp products.',
-      lore: 'Minimal bundle weight, instant load, and sharp product storytelling built with Astro.',
+      lore: 'Easy to Start, Pro to Grow with Ezypro',
       details:
         'Public-facing landing experience crafted for EzyStamp products to transform business loyalty programs from paper to digital.',
       highlights: [
@@ -193,14 +193,14 @@ export const CONTENT = {
       stack: ['Astro', 'TypeScript', 'Tailwind CSS'],
       image: '/src/assets/images/projects/ezystamp.webp',
       imageAlt: 'EzyStamp landing page showcasing EzyPro digital transformation products',
-      liveUrl: 'https://ezystamp.com/',
+      liveUrl: 'https://ezystamp.ezypro.site/',
       isPlaceholder: false,
     },
     {
       id: 'ezystamp-merchant-admin',
       index: '03',
       roman: 'III',
-      title: 'EzyStamp Admin',
+      title: 'EzyStamp Admin + Client',
       company: 'EzyProduct',
       roleTitle: 'Front-End Developer',
       sigilKind: 'architect',
@@ -208,7 +208,7 @@ export const CONTENT = {
       category: 'EzyProduct · Merchant & Admin App',
       summary:
         'Merchant web application for business management, product listings, and customer engagement.',
-      lore: 'Dual-dashboard architecture synced in real time via GraphQL.',
+      lore: 'Easy to Start, Pro to Grow with Ezypro',
       details:
         'Merchant and Admin web application for business management, product listings, and customer engagement. Integrated with GraphQL for real-time data synchronization and reusable UI components.',
       highlights: [
@@ -216,7 +216,7 @@ export const CONTENT = {
         'Integrated GraphQL and RESTful APIs for auth, analytics, and merchant workflows',
         'Authored reusable UI components shared across both dashboards',
       ],
-      stack: ['Vite', 'GraphQL', 'Tailwind CSS'],
+      stack: ['Vite', 'Next.js'],
       image: '/src/assets/images/uxmm_showcase_1798533608089.jpg',
       imageAlt: 'EzyStamp Merchant and Admin dashboard interface showcase',
       isPlaceholder: false,
@@ -258,7 +258,7 @@ export const CONTENT = {
       year: '2025',
       category: 'UXMM · Event Landing Page',
       summary: 'Landing page for the UXMM Think, Sprint, Design event.',
-      lore: 'Crisp editorial pacing designed to rally designers and builders into the sprint.',
+      lore: 'Design your Future with real word experience',
       details:
         'Dedicated event landing page for the UXMM Think, Sprint, Design bootcamp, highlighting schedule, speakers, and registration.',
       highlights: [
@@ -310,7 +310,7 @@ export const CONTENT = {
       category: 'UXMM · Interactive Event',
       summary:
         'Interactive event website featuring reward claiming for community engagement.',
-      lore: 'Motion-driven multi-week challenge engineered with GSAP and Supabase.',
+      lore: 'Unlock your Skills, Careers, Opportunities, and Connections with UXMM.',
       details:
         "UXMM's first multi-week interactive event website featuring room progression and reward claiming backed by Supabase and animated with GSAP.",
       highlights: [
@@ -336,7 +336,7 @@ export const CONTENT = {
       category: 'UXMM · Resource Hub',
       summary:
         'Central resource hub for design tools, templates, and community contributions.',
-      lore: 'A searchable archive empowering the next wave of Myanmar makers.',
+      lore: 'Learn Together, Grow Together, Your LearningJournaey Starts from here',
       details:
         'Central resource hub for design tools, templates, and community contributions. Features a searchable content library, courses, and user contributions powered by Supabase.',
       highlights: [
@@ -349,6 +349,32 @@ export const CONTENT = {
       imageAlt: 'UXMM Hub central resource and learning library interface',
       isPlaceholder: false,
     },
+    {
+      id: 'aiocean',
+      index: '09',
+      roman: 'IX',
+      title: 'AI OCEAN',
+      company: 'UXMM',
+      roleTitle: 'Development Specialist',
+      sigilKind: 'artisan',
+      year: '2026',
+      category: 'UXMM · AI Hackathon Platform',
+      summary:
+        'Hackathon platform with team management, participant project showcases, attendance tracking, a bilingual Ocean personality test, and an interactive comic.',
+      lore: 'The AI wave is here — how will you ride it?',
+      details:
+        'AI OCEAN is a hackathon platform for UXMM where admins manage teams, curate and showcase participant projects, track attendance, and run the bilingual English/Myanmar Ocean personality test. It also features an interactive scroll-driven comic at /comic that brings the AI Ocean story to life.',
+      highlights: [
+        'Built admin workflows for team management, participant project showcases, and attendance tracking',
+        'Implemented the bilingual English/Myanmar Ocean personality test with archetype-based results',
+        'Created the interactive scroll-driven comic at /comic with animated scenes, characters, and dialogue',
+      ],
+      stack: ['Next.js', 'React', 'TypeScript', 'Tailwind CSS', 'Convex DB'],
+      image: '/src/assets/images/projects/aiocean.png',
+      imageAlt: 'AI OCEAN personality buildathon hackathon platform landing page',
+      liveUrl: 'https://aiocean.uxmm.org/',
+      isPlaceholder: false,
+    },
   ] as ProjectItem[],
   about: {
     heading: 'The Maker Behind the Deck',
@@ -357,7 +383,7 @@ export const CONTENT = {
     imageAlt: 'Desk with laptop, brass pen, and linen sketchbook overlooking a sunlit garden',
   },
   contact: {
-    heading: 'Summon',
+    heading: 'Summon me',
     lead: "Have a project in mind? Let's talk.",
     nameLabel: 'Your Name',
     namePlaceholder: 'NAME',

@@ -266,11 +266,6 @@ export function FutureOracleOverlay({
       return;
     }
 
-    const prevBodyOverflow = document.body.style.overflow;
-    const prevHtmlOverflow = document.documentElement.style.overflow;
-    document.body.style.overflow = 'hidden';
-    document.documentElement.style.overflow = 'hidden';
-
     selectedIdsRef.current = [];
     setSelectedIds([]);
     setFlippedCount(0);
@@ -298,8 +293,6 @@ export function FutureOracleOverlay({
 
     return () => {
       clearTimers();
-      document.body.style.overflow = prevBodyOverflow;
-      document.documentElement.style.overflow = prevHtmlOverflow;
       window.removeEventListener('keydown', onKey);
     };
   }, [open, beginShuffle, clearTimers, onClose, reduced, schedule]);
@@ -648,85 +641,143 @@ export function FutureOracleOverlay({
               })}
             </div>
 
-            {/* Sweeping 22-card fan stage */}
-            <div className="relative flex h-[280px] w-full items-center justify-center overflow-visible sm:h-[340px]">
-              {/* Central XX · The Future card fading behind the emerging 22 cards */}
-              <div
-                aria-hidden="true"
-                className={`da-card-float pointer-events-none absolute flex h-[170px] w-[112px] flex-col items-center justify-center border border-[#161614]/25 bg-[#f1ece0] shadow-[0_18px_46px_rgba(22,22,20,0.12)] transition-all duration-700 sm:h-[214px] sm:w-[140px] ${
-                  shuffleStage === 'behind'
-                    ? 'scale-110 opacity-100'
-                    : 'scale-90 opacity-15'
-                }`}
-              >
-                <EclipseDisc className="h-10 w-10 text-[#161614]/65" />
+            {/* Mobile: 22 cards laid out as an easy-tap 11-per-row grid (2 rows) */}
+            {isMobile ? (
+              <div className="relative grid w-[calc(100vw-16px)] grid-cols-11 gap-x-[3px] gap-y-2.5 py-1">
+                {deck.map((card, idx) => {
+                  const isPicked = selectedIds.includes(card.id);
+                  const isHovered = hoveredId === card.id && !isPicked && phase === 'choice';
+
+                  return (
+                    <button
+                      key={card.id}
+                      type="button"
+                      data-tarot-pick={idx}
+                      disabled={phase !== 'choice' || isPicked || selectedIds.length >= 3}
+                      onMouseEnter={() => setHoveredId(card.id)}
+                      onMouseLeave={() => setHoveredId((prev) => (prev === card.id ? null : prev))}
+                      onFocus={() => setHoveredId(card.id)}
+                      onBlur={() => setHoveredId((prev) => (prev === card.id ? null : prev))}
+                      onClick={() => handleSelectFanCard(card.id)}
+                      aria-label={`Select mystery card ${idx + 1} of 22`}
+                      className={`relative flex aspect-[2/3] w-full cursor-pointer flex-col items-center justify-between border p-[2px] transition-all duration-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#161614] ${
+                        isPicked
+                          ? 'pointer-events-none scale-75 opacity-0'
+                          : shuffleStage === 'behind'
+                          ? 'scale-90 opacity-0'
+                          : isHovered
+                          ? 'border-[#161614] bg-[#242422] shadow-[0_10px_22px_rgba(0,0,0,0.5)]'
+                          : 'border-[#ece5d5]/45 bg-[#191918] shadow-[0_6px_14px_rgba(0,0,0,0.35)]'
+                      }`}
+                      style={{
+                        transform:
+                          shuffleStage === 'riffle'
+                            ? `translate3d(${idx % 2 === 0 ? -3 : 3}px, ${
+                                idx % 2 === 0 ? -4 : 4
+                              }px, 0)`
+                            : undefined,
+                        zIndex: isHovered ? 30 : 1,
+                      }}
+                    >
+                      <div className="relative flex h-full w-full flex-col items-center justify-between border border-[#ece5d5]/24 p-[2px]">
+                        <span className="da-mono text-[5px] leading-none uppercase tracking-[0.08em] text-[#ece5d5]/55">
+                          D·A
+                        </span>
+                        <CelestialStar
+                          points={8}
+                          className={`h-2.5 w-2.5 transition-colors ${
+                            isHovered ? 'text-[#ece5d5]' : 'text-[#ece5d5]/70'
+                          }`}
+                        />
+                        <span className="da-mono text-[5px] leading-none uppercase tracking-[0.08em] text-[#ece5d5]/45">
+                          ✦
+                        </span>
+                      </div>
+                    </button>
+                  );
+                })}
               </div>
+            ) : (
+              /* Desktop: sweeping 22-card fan stage */
+              <div className="relative flex h-[280px] w-full items-center justify-center overflow-visible sm:h-[340px]">
+                {/* Central XX · The Future card fading behind the emerging 22 cards */}
+                <div
+                  aria-hidden="true"
+                  className={`da-card-float pointer-events-none absolute flex h-[170px] w-[112px] flex-col items-center justify-center border border-[#161614]/25 bg-[#f1ece0] shadow-[0_18px_46px_rgba(22,22,20,0.12)] transition-all duration-700 sm:h-[214px] sm:w-[140px] ${
+                    shuffleStage === 'behind'
+                      ? 'scale-110 opacity-100'
+                      : 'scale-90 opacity-15'
+                  }`}
+                >
+                  <EclipseDisc className="h-10 w-10 text-[#161614]/65" />
+                </div>
 
-              {deck.map((card, idx) => {
-                const isPicked = selectedIds.includes(card.id);
-                const isHovered = hoveredId === card.id && !isPicked && phase === 'choice';
+                {deck.map((card, idx) => {
+                  const isPicked = selectedIds.includes(card.id);
+                  const isHovered = hoveredId === card.id && !isPicked && phase === 'choice';
 
-                const spreadFactor = shuffleStage === 'fan' ? 1 : shuffleStage === 'riffle' ? 0.36 : 0;
-                const pose = computeFanCardPose(idx, deck.length, spreadFactor, isMobile);
+                  const spreadFactor = shuffleStage === 'fan' ? 1 : shuffleStage === 'riffle' ? 0.36 : 0;
+                  const pose = computeFanCardPose(idx, deck.length, spreadFactor, false);
 
-                // Subtle alternating vertical offset during riffle shuffle beat
-                const riffleJitterY =
-                  shuffleStage === 'riffle' ? (idx % 2 === 0 ? -24 : 24) : 0;
-                const riffleJitterX =
-                  shuffleStage === 'riffle' ? (idx % 2 === 0 ? -18 : 18) : 0;
+                  // Subtle alternating vertical offset during riffle shuffle beat
+                  const riffleJitterY =
+                    shuffleStage === 'riffle' ? (idx % 2 === 0 ? -24 : 24) : 0;
+                  const riffleJitterX =
+                    shuffleStage === 'riffle' ? (idx % 2 === 0 ? -18 : 18) : 0;
 
-                const liftY = isHovered ? -34 : isPicked ? -120 : 0;
-                const cardW = isMobile ? 64 : 104;
-                const cardH = isMobile ? 104 : 168;
+                  const liftY = isHovered ? -34 : isPicked ? -120 : 0;
+                  const cardW = 104;
+                  const cardH = 168;
 
-                return (
-                  <button
-                    key={card.id}
-                    type="button"
-                    data-tarot-pick={idx}
-                    disabled={phase !== 'choice' || isPicked || selectedIds.length >= 3}
-                    onMouseEnter={() => setHoveredId(card.id)}
-                    onMouseLeave={() => setHoveredId((prev) => (prev === card.id ? null : prev))}
-                    onFocus={() => setHoveredId(card.id)}
-                    onBlur={() => setHoveredId((prev) => (prev === card.id ? null : prev))}
-                    onClick={() => handleSelectFanCard(card.id)}
-                    aria-label={`Select mystery card ${idx + 1} of 22`}
-                    className={`absolute left-1/2 top-1/2 flex cursor-pointer flex-col items-center justify-between border p-1.5 transition-all duration-500 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#ece5d5] sm:p-2 ${
-                      isPicked
-                        ? 'pointer-events-none opacity-0 duration-500'
-                        : isHovered
-                        ? 'border-[#ece5d5] bg-[#242422] shadow-[0_20px_48px_rgba(0,0,0,0.9)] duration-200'
-                        : 'border-[#ece5d5]/45 bg-[#191918] shadow-[0_12px_28px_rgba(0,0,0,0.72)]'
-                    }`}
-                    style={{
-                      width: `${cardW}px`,
-                      height: `${cardH}px`,
-                      marginLeft: `${-cardW / 2}px`,
-                      marginTop: `${-cardH / 2 - 14}px`,
-                      transform: `translate3d(${Math.round(pose.x + riffleJitterX)}px, ${Math.round(
-                        pose.y + riffleJitterY + liftY
-                      )}px, 0) rotate(${pose.rotateDeg.toFixed(1)}deg)`,
-                      zIndex: isHovered ? 60 : pose.zIndex,
-                    }}
-                  >
-                    <div className="relative flex h-full w-full flex-col items-center justify-between border border-[#ece5d5]/24 p-1 sm:p-1.5">
-                      <span className="da-mono text-[6px] uppercase tracking-[0.2em] text-[#ece5d5]/55 sm:text-[8px]">
-                        D·A
-                      </span>
-                      <CelestialStar
-                        points={8}
-                        className={`h-4 w-4 transition-colors sm:h-7 sm:w-7 ${
-                          isHovered ? 'text-[#ece5d5]' : 'text-[#ece5d5]/70'
-                        }`}
-                      />
-                      <span className="da-mono text-[6px] uppercase tracking-[0.16em] text-[#ece5d5]/45 sm:text-[7px]">
-                        ✦
-                      </span>
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
+                  return (
+                    <button
+                      key={card.id}
+                      type="button"
+                      data-tarot-pick={idx}
+                      disabled={phase !== 'choice' || isPicked || selectedIds.length >= 3}
+                      onMouseEnter={() => setHoveredId(card.id)}
+                      onMouseLeave={() => setHoveredId((prev) => (prev === card.id ? null : prev))}
+                      onFocus={() => setHoveredId(card.id)}
+                      onBlur={() => setHoveredId((prev) => (prev === card.id ? null : prev))}
+                      onClick={() => handleSelectFanCard(card.id)}
+                      aria-label={`Select mystery card ${idx + 1} of 22`}
+                      className={`absolute left-1/2 top-1/2 flex cursor-pointer flex-col items-center justify-between border p-1.5 transition-all duration-500 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#ece5d5] sm:p-2 ${
+                        isPicked
+                          ? 'pointer-events-none opacity-0 duration-500'
+                          : isHovered
+                          ? 'border-[#ece5d5] bg-[#242422] shadow-[0_20px_48px_rgba(0,0,0,0.9)] duration-200'
+                          : 'border-[#ece5d5]/45 bg-[#191918] shadow-[0_12px_28px_rgba(0,0,0,0.72)]'
+                      }`}
+                      style={{
+                        width: `${cardW}px`,
+                        height: `${cardH}px`,
+                        marginLeft: `${-cardW / 2}px`,
+                        marginTop: `${-cardH / 2 - 14}px`,
+                        transform: `translate3d(${Math.round(pose.x + riffleJitterX)}px, ${Math.round(
+                          pose.y + riffleJitterY + liftY
+                        )}px, 0) rotate(${pose.rotateDeg.toFixed(1)}deg)`,
+                        zIndex: isHovered ? 60 : pose.zIndex,
+                      }}
+                    >
+                      <div className="relative flex h-full w-full flex-col items-center justify-between border border-[#ece5d5]/24 p-1 sm:p-1.5">
+                        <span className="da-mono text-[6px] uppercase tracking-[0.2em] text-[#ece5d5]/55 sm:text-[8px]">
+                          D·A
+                        </span>
+                        <CelestialStar
+                          points={8}
+                          className={`h-4 w-4 transition-colors sm:h-7 sm:w-7 ${
+                            isHovered ? 'text-[#ece5d5]' : 'text-[#ece5d5]/70'
+                          }`}
+                        />
+                        <span className="da-mono text-[6px] uppercase tracking-[0.16em] text-[#ece5d5]/45 sm:text-[7px]">
+                          ✦
+                        </span>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
 
             <p className="da-mono text-[10px] uppercase tracking-[0.22em] text-[#5e584d]">
               22 Major Arcana · Three Card Spread

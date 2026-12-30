@@ -227,7 +227,7 @@ export function TriptychIntro() {
     >
       <div
         ref={stageRef}
-        className="da-hero-stage da-grain sticky top-0 flex h-[100svh] w-full flex-col justify-between overflow-hidden px-4 pt-16 pb-6 sm:px-8 sm:pt-20 sm:pb-8 lg:px-14 lg:pb-9"
+        className="da-hero-stage da-grain da-viewport-stage sticky top-0 flex w-full flex-col justify-between overflow-hidden px-4 pt-16 pb-6 sm:px-8 sm:pt-20 sm:pb-8 lg:px-14 lg:pb-9"
         style={{ opacity: 0 }}
       >
         {/* Ivory light field — identical to the Garden Book intro's final flood frame.
